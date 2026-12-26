@@ -34,6 +34,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       error: _error,
       staff: shop.staff,
       shopName: shop.settings.name,
+      compact: !wide,
       onStaff: (id) => setState(() {
         _staffId = id;
         _error = null;
@@ -53,7 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (!wide) {
       return Scaffold(
-        backgroundColor: AppColors.teal,
+        backgroundColor: AppColors.canvas,
         body: SafeArea(child: panel),
       );
     }
@@ -137,6 +138,7 @@ class _LoginPanel extends StatelessWidget {
     required this.error,
     required this.staff,
     required this.shopName,
+    required this.compact,
     required this.onStaff,
     required this.onDigit,
     required this.onBackspace,
@@ -147,6 +149,7 @@ class _LoginPanel extends StatelessWidget {
   final String? error;
   final List<StaffMember> staff;
   final String shopName;
+  final bool compact;
   final ValueChanged<String> onStaff;
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
@@ -155,71 +158,101 @@ class _LoginPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.canvas,
-      padding: const EdgeInsets.all(28),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const MotionArt(asset: MotionArt.glasses, size: 96),
-              const SizedBox(height: 8),
-              Text(shopName, style: AppTypography.instance.displayLg),
-              const SizedBox(height: 8),
-              Text('Sign in with your staff PIN', style: AppTypography.instance.bodyMuted),
-              const SizedBox(height: 24),
-              AppPickerField<String>(
-                label: 'Staff',
-                value: staffId,
-                searchHint: 'Search staff',
-                options: [
-                  for (final member in staff)
-                    SheetOption(
-                      value: member.id,
-                      label: member.name,
-                      subtitle: member.role.label,
-                      icon: Icons.badge_outlined,
-                    ),
-                ],
-                onSelected: onStaff,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(compact ? 20 : 28, compact ? 20 : 28, compact ? 20 : 28, 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight - (compact ? 44 : 56)),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      MotionArt(asset: MotionArt.glasses, size: compact ? 72 : 96),
+                      const SizedBox(height: 8),
+                      Text(
+                        shopName,
+                        textAlign: TextAlign.center,
+                        style: compact
+                            ? AppTypography.instance.displayLg.copyWith(fontSize: 28)
+                            : AppTypography.instance.displayLg,
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Sign in with your staff PIN', style: AppTypography.instance.bodyMuted),
+                      const SizedBox(height: 24),
+                      AppPickerField<String>(
+                        label: 'Staff',
+                        value: staffId,
+                        searchHint: 'Search staff',
+                        options: [
+                          for (final member in staff)
+                            SheetOption(
+                              value: member.id,
+                              label: member.name,
+                              subtitle: member.role.label,
+                              icon: Icons.badge_outlined,
+                            ),
+                        ],
+                        onSelected: onStaff,
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(4, (index) {
+                          final filled = index < pin.length;
+                          return Container(
+                            width: 14,
+                            height: 14,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: filled ? AppColors.ink : AppColors.line,
+                            ),
+                          );
+                        }),
+                      ),
+                      if (error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(error!, style: AppTypography.instance.body.copyWith(color: AppColors.danger)),
+                      ],
+                      const SizedBox(height: 24),
+                      _KeyPad(onDigit: onDigit, onBackspace: onBackspace),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(4, (index) {
-                  final filled = index < pin.length;
-                  return Container(
-                    width: 14,
-                    height: 14,
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: filled ? AppColors.ink : AppColors.line,
-                    ),
-                  );
-                }),
-              ),
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(error!, style: AppTypography.instance.body.copyWith(color: AppColors.danger)),
-              ],
-              const SizedBox(height: 24),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final digit in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
-                    _Key(label: digit, onTap: () => onDigit(digit)),
-                  const SizedBox(width: 72, height: 72),
-                  _Key(label: '0', onTap: () => onDigit('0')),
-                  _Key(icon: Icons.backspace_outlined, onTap: onBackspace),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _KeyPad extends StatelessWidget {
+  const _KeyPad({required this.onDigit, required this.onBackspace});
+
+  final ValueChanged<String> onDigit;
+  final VoidCallback onBackspace;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 3,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 1.55,
+      children: [
+        for (final digit in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+          _Key(label: digit, onTap: () => onDigit(digit)),
+        const SizedBox.shrink(),
+        _Key(label: '0', onTap: () => onDigit('0')),
+        _Key(icon: Icons.backspace_outlined, onTap: onBackspace),
+      ],
     );
   }
 }
@@ -233,23 +266,19 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 72,
-      height: 72,
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.line),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Center(
-            child: icon != null
-                ? Icon(icon)
-                : Text(label!, style: AppTypography.instance.pinKey),
-          ),
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Center(
+          child: icon != null
+              ? Icon(icon)
+              : Text(label!, style: AppTypography.instance.pinKey),
         ),
       ),
     );

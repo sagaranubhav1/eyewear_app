@@ -73,9 +73,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             final width = constraints.maxWidth;
             final cardWidth = width > 1100
                 ? (width - 36) / 4
-                : width > 700
-                    ? (width - 12) / 2
-                    : width;
+                : (width - 12) / 2;
             return Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -201,26 +199,42 @@ class _InvoiceTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shop = ref.watch(shopProvider);
     return Card(
-      child: ListTile(
-        title: Text('${sale.number} · ${ShopLookups.customerName(shop.customers, sale.customerId)}'),
-        subtitle: Text(
-          '${sale.type.label} · ${Formatters.dateTime(sale.createdAt)} · ${ShopLookups.staffName(shop.staff, sale.staffId)}',
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(Money.format(sale.total, currency: currency), style: AppTypography.instance.bodyStrong),
-            const SizedBox(height: 4),
-            StatusChip(
-              label: sale.balance > 0 && sale.status != SaleStatus.refunded
-                  ? 'Due ${Money.format(sale.balance, currency: currency)}'
-                  : sale.status.label,
-              tone: _tone(sale),
-            ),
-          ],
-        ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
         onTap: () => context.go('/billing/${sale.id}'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${sale.number} · ${ShopLookups.customerName(shop.customers, sale.customerId)}',
+                      style: AppTypography.instance.titleSm,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(Money.format(sale.total, currency: currency), style: AppTypography.instance.bodyStrong),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${sale.type.label} · ${Formatters.dateTime(sale.createdAt)} · ${ShopLookups.staffName(shop.staff, sale.staffId)}',
+                style: AppTypography.instance.meta,
+              ),
+              const SizedBox(height: 8),
+              StatusChip(
+                label: sale.balance > 0 && sale.status != SaleStatus.refunded
+                    ? 'Due ${Money.format(sale.balance, currency: currency)}'
+                    : sale.status.label,
+                tone: _tone(sale),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

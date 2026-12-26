@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/lookups.dart';
 import '../../../core/utils/money.dart';
@@ -32,12 +33,26 @@ class CollectionsScreen extends ConsumerWidget {
           const SectionCard(child: Text('Nothing is waiting on the collection shelf.', style: TextStyle(color: AppColors.muted))),
         for (final order in readyOrders)
           Card(
-            child: ListTile(
-              title: Text('${order.number} · ${ShopLookups.customerName(shop.customers, order.customerId)}'),
-              subtitle: Text(order.labName),
-              trailing: FilledButton(
-                onPressed: () => _collect(context, ref, order.id, order.saleId),
-                child: const Text('Collect'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${order.number} · ${ShopLookups.customerName(shop.customers, order.customerId)}',
+                    style: AppTypography.instance.titleSm,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(order.labName),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton(
+                      onPressed: () => _collect(context, ref, order.id, order.saleId),
+                      child: const Text('Collect'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -46,13 +61,32 @@ class CollectionsScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         for (final sale in openSales)
           Card(
-            child: ListTile(
-              title: Text('${sale.number} · ${ShopLookups.customerName(shop.customers, sale.customerId)}'),
-              subtitle: Text('Paid ${Money.format(sale.paid, currency: shop.settings.currency)} of ${Money.format(sale.total, currency: shop.settings.currency)}'),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
               onTap: () => context.go('/billing/${sale.id}'),
-              trailing: FilledButton(
-                onPressed: () => _pay(context, ref, sale),
-                child: Text('Take ${Money.format(sale.balance, currency: shop.settings.currency)}'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${sale.number} · ${ShopLookups.customerName(shop.customers, sale.customerId)}',
+                      style: AppTypography.instance.titleSm,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Paid ${Money.format(sale.paid, currency: shop.settings.currency)} of ${Money.format(sale.total, currency: shop.settings.currency)}',
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton(
+                        onPressed: () => _pay(context, ref, sale),
+                        child: Text('Take ${Money.format(sale.balance, currency: shop.settings.currency)}'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

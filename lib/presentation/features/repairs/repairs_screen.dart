@@ -35,32 +35,52 @@ class RepairsScreen extends ConsumerWidget {
             children: [
               for (final repair in shop.repairs)
                 Card(
-                  child: ListTile(
-                    title: Text('${repair.number} · ${_name(shop, repair.customerId)}'),
-                    subtitle: Text('${repair.itemDescription}\n${repair.issue}'),
-                    isThreeLine: true,
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        StatusChip(label: repair.status.label),
-                        Text(
-                          Money.format(repair.quote, currency: shop.settings.currency),
-                          style: AppTypography.instance.bodyStrong,
-                        ),
-                      ],
-                    ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
                     onTap: () => _advance(context, ref, repair),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${repair.number} · ${_name(shop, repair.customerId)}',
+                                  style: AppTypography.instance.titleSm,
+                                ),
+                              ),
+                              Text(
+                                Money.format(repair.quote, currency: shop.settings.currency),
+                                style: AppTypography.instance.bodyStrong,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(repair.itemDescription, style: AppTypography.instance.body),
+                          Text(repair.issue, style: AppTypography.instance.meta),
+                          const SizedBox(height: 8),
+                          StatusChip(label: repair.status.label),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               const SizedBox(height: 16),
               const SectionTitle('Warranty claims'),
               for (final claim in shop.warranties)
                 Card(
-                  child: ListTile(
-                    title: Text(claim.reason),
-                    subtitle: Text(claim.status.name),
-                    trailing: claim.status == WarrantyStatus.pending
-                        ? Wrap(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(claim.reason, style: AppTypography.instance.titleSm),
+                        const SizedBox(height: 6),
+                        if (claim.status == WarrantyStatus.pending)
+                          Wrap(
+                            spacing: 8,
                             children: [
                               TextButton(
                                 onPressed: () => _decide(ref, claim, WarrantyStatus.approved),
@@ -72,7 +92,10 @@ class RepairsScreen extends ConsumerWidget {
                               ),
                             ],
                           )
-                        : StatusChip(label: claim.status.name),
+                        else
+                          StatusChip(label: claim.status.name),
+                      ],
+                    ),
                   ),
                 ),
             ],

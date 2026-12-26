@@ -85,6 +85,7 @@ class AppShell extends ConsumerWidget {
                       onMenu: desktop
                           ? null
                           : () => Scaffold.of(context).openDrawer(),
+                      onMore: desktop ? null : () => _openMore(context),
                     ),
                     Expanded(
                       child: Padding(
@@ -92,9 +93,9 @@ class AppShell extends ConsumerWidget {
                           desktop ? 24 : 16,
                           8,
                           desktop ? 24 : 16,
-                          desktop ? 24 : 88,
+                          desktop ? 24 : 16,
                         ),
-                        child: child,
+                        child: SizedBox.expand(child: child),
                       ),
                     ),
                   ],
@@ -132,13 +133,6 @@ class AppShell extends ConsumerWidget {
                     if (staff?.role.canSeeStock ?? false)
                       const NavigationDestination(icon: Icon(Icons.grid_view_outlined), label: 'Stock'),
                   ],
-                ),
-          floatingActionButton: desktop
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => _openMore(context),
-                  label: const Text('More'),
-                  icon: const Icon(Icons.apps),
                 ),
         ),
       ),
@@ -198,7 +192,7 @@ class AppShell extends ConsumerWidget {
             return AlertDialog(
               title: const Text('Search the shop'),
               content: SizedBox(
-                width: 480,
+                width: MediaQuery.sizeOf(context).width,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -256,11 +250,13 @@ class _TopBar extends StatelessWidget {
     required this.desktop,
     required this.onSearch,
     this.onMenu,
+    this.onMore,
   });
 
   final bool desktop;
   final VoidCallback onSearch;
   final VoidCallback? onMenu;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -290,14 +286,29 @@ class _TopBar extends StatelessWidget {
                   children: [
                     const Icon(Icons.search, color: AppColors.muted),
                     const SizedBox(width: 8),
-                    Text('Search customers, frames, orders', style: AppTypography.instance.bodyMuted),
-                    const Spacer(),
-                    Text('⌘K', style: AppTypography.instance.caption),
+                    Expanded(
+                      child: Text(
+                        'Search customers, frames, orders',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.instance.bodyMuted,
+                      ),
+                    ),
+                    if (desktop) ...[
+                      const SizedBox(width: 8),
+                      Text('⌘K', style: AppTypography.instance.caption),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
+          if (onMore != null)
+            IconButton(
+              tooltip: 'More',
+              onPressed: onMore,
+              icon: const Icon(Icons.apps),
+            ),
         ],
       ),
     );
@@ -504,7 +515,7 @@ class _MoreSheetState extends State<_MoreSheet> {
                       crossAxisCount: 2,
                       mainAxisSpacing: 8,
                       crossAxisSpacing: 8,
-                      childAspectRatio: 2.9,
+                      childAspectRatio: 2.35,
                     ),
                     itemBuilder: (context, index) {
                       final item = entry.value[index];

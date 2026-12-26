@@ -16,9 +16,7 @@ class DashboardSkeleton extends StatelessWidget {
               final width = constraints.maxWidth;
               final cardWidth = width > 1100
                   ? (width - 36) / 4
-                  : width > 700
-                      ? (width - 12) / 2
-                      : width;
+                  : (width - 12) / 2;
               return Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -92,33 +90,65 @@ class PosSkeleton extends StatelessWidget {
           const SkeletonBone(height: 48, radius: 14),
           const SizedBox(height: 12),
           Expanded(
-            child: GridView.builder(
-              itemCount: 6,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: wide ? 3 : 2,
-                childAspectRatio: 1.35,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-              ),
-              itemBuilder: (_, __) => const SkeletonCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SkeletonBone(width: 64, height: 10),
-                    SizedBox(height: 10),
-                    SkeletonBone(height: 14),
-                    Spacer(),
-                    SkeletonBone(width: 80, height: 12),
-                  ],
-                ),
-              ),
-            ),
+            child: wide
+                ? GridView.builder(
+                    itemCount: 6,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      childAspectRatio: 1.05,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                    ),
+                    itemBuilder: (_, __) => const SkeletonCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SkeletonBone(width: 64, height: 10),
+                          SizedBox(height: 10),
+                          SkeletonBone(height: 14),
+                          Spacer(),
+                          SkeletonBone(width: 80, height: 12),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    itemCount: 6,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, __) => const SkeletonCard(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SkeletonBone(width: 64, height: 10),
+                                SizedBox(height: 8),
+                                SkeletonBone(height: 14),
+                                SizedBox(height: 8),
+                                SkeletonBone(width: 120, height: 10),
+                              ],
+                            ),
+                          ),
+                          SkeletonBone(width: 56, height: 14),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
     );
 
-    if (!wide) return catalog;
+    if (!wide) {
+      return Column(
+        children: [
+          Expanded(child: catalog),
+          const SizedBox(height: 10),
+          const SkeletonBone(height: 64, radius: 20),
+        ],
+      );
+    }
     return Row(
       children: [
         Expanded(flex: 3, child: catalog),

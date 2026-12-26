@@ -162,7 +162,7 @@ class CustomerDetailScreen extends ConsumerWidget {
         builder: (context, setState) => AlertDialog(
         title: const Text('New prescription'),
         content: SizedBox(
-          width: 420,
+          width: MediaQuery.sizeOf(context).width,
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -275,13 +275,15 @@ class _RxCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   '${prescription.type.name} · ${Formatters.date(prescription.examinedAt)}',
                   style: AppTypography.instance.titleSm,
                 ),
-                const Spacer(),
                 if (prescription.isExpired)
                   const StatusChip(label: 'Expired', tone: AppColors.danger)
                 else
@@ -289,25 +291,19 @@ class _RxCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                width: 420,
-                child: Table(
-                  children: [
-                    TableRow(children: [
-                      Text('Eye', style: AppTypography.instance.label),
-                      Text('SPH', style: AppTypography.instance.label),
-                      Text('CYL', style: AppTypography.instance.label),
-                      Text('AXIS', style: AppTypography.instance.label),
-                      Text('ADD', style: AppTypography.instance.label),
-                      Text('PD', style: AppTypography.instance.label),
-                    ]),
-                    _row('OD', prescription.right),
-                    _row('OS', prescription.left),
-                  ],
-                ),
-              ),
+            Table(
+              children: [
+                TableRow(children: [
+                  Text('Eye', style: AppTypography.instance.label),
+                  Text('SPH', style: AppTypography.instance.label),
+                  Text('CYL', style: AppTypography.instance.label),
+                  Text('AXIS', style: AppTypography.instance.label),
+                  Text('ADD', style: AppTypography.instance.label),
+                  Text('PD', style: AppTypography.instance.label),
+                ]),
+                _row('OD', prescription.right),
+                _row('OS', prescription.left),
+              ],
             ),
             const SizedBox(height: 8),
             Text(

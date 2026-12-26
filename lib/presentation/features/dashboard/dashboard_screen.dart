@@ -118,9 +118,7 @@ class DashboardScreen extends ConsumerWidget {
             final width = constraints.maxWidth;
             final cardWidth = width > 1100
                 ? (width - 36) / 4
-                : width > 700
-                    ? (width - 12) / 2
-                    : width;
+                : (width - 12) / 2;
             return Wrap(
               spacing: 12,
               runSpacing: 12,

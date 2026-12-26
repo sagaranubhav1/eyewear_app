@@ -97,7 +97,14 @@ class StatCard extends StatelessWidget {
                     child: Icon(icon, color: tone, size: 18),
                   ),
                 if (icon != null) const SizedBox(width: 10),
-                Expanded(child: Text(label, style: type.label.copyWith(color: AppColors.muted))),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.label.copyWith(color: AppColors.muted),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),

@@ -104,30 +104,48 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             itemBuilder: (context, index) {
               final product = products[index];
               return Card(
-                child: ListTile(
-                  title: Text(product.name),
-                  subtitle: Text(
-                    '${product.sku} · ${product.brand} · ${product.location}'
-                    '${product.size.isEmpty ? '' : ' · ${product.size}'}'
-                    '${product.index == 0 ? '' : ' · ${product.index}'}',
-                  ),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        Money.format(product.price, currency: shop.settings.currency),
-                        style: AppTypography.instance.bodyStrong,
-                      ),
-                      Text(
-                        product.tracksStock ? '${product.stock} in stock' : 'Service',
-                        style: AppTypography.instance.caption.copyWith(
-                          color: product.isLowStock ? AppColors.danger : AppColors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
                   onTap: () => _adjust(context, product),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product.name, style: AppTypography.instance.titleSm),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${product.sku} · ${product.brand} · ${product.location}'
+                                '${product.size.isEmpty ? '' : ' · ${product.size}'}'
+                                '${product.index == 0 ? '' : ' · ${product.index}'}',
+                                style: AppTypography.instance.meta,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              Money.format(product.price, currency: shop.settings.currency),
+                              style: AppTypography.instance.bodyStrong,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              product.tracksStock ? '${product.stock} in stock' : 'Service',
+                              style: AppTypography.instance.caption.copyWith(
+                                color: product.isLowStock ? AppColors.danger : AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               );
             },
